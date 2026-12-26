@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>小米智能插座3 - 控制台</title>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div class="container">
@@ -250,6 +250,20 @@
               <span>最高温度阈值 (°C)</span>
               <input id="setMaxT" type="number" step="1" min="40" max="110">
             </label>
+            <label class="switch-row">
+              <span>低功率自动断电（充满/待机断电）</span>
+              <input id="setLowPEn" type="checkbox">
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>功率下限 (W)</span>
+                <input id="setLowPW" type="number" step="0.5" min="0.5" max="1000">
+              </label>
+              <label class="field">
+                <span>持续时间 (秒)</span>
+                <input id="setLowPDelay" type="number" step="5" min="5" max="86400">
+              </label>
+            </div>
           </div>
 
           <div class="card">
@@ -367,6 +381,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

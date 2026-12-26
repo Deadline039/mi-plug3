@@ -204,6 +204,9 @@ async function loadSettings() {
     $('setMaxP').value = s.max_power_w ?? 2500;
     $('setOtpEn').checked = !!s.otp_enable;
     $('setMaxT').value = s.max_temp_c ?? 75;
+    $('setLowPEn').checked = !!s.low_p_enable;
+    $('setLowPW').value = s.low_p_w ?? 2.0;
+    $('setLowPDelay').value = s.low_p_delay_s ?? 60;
     $('setVScale').value = s.v_scale ?? 1.0;
     $('setIScale').value = s.i_scale ?? 1.0;
     $('setPScale').value = s.p_scale ?? 1.0;
@@ -230,6 +233,9 @@ async function saveSettings() {
     max_power_w: parseFloat($('setMaxP').value) || 2500,
     otp_enable: $('setOtpEn').checked,
     max_temp_c: parseFloat($('setMaxT').value) || 75,
+    low_p_enable: $('setLowPEn').checked,
+    low_p_w: parseFloat($('setLowPW').value) || 2.0,
+    low_p_delay_s: parseInt($('setLowPDelay').value, 10) || 60,
     v_scale: parseFloat($('setVScale').value) || 1.0,
     i_scale: parseFloat($('setIScale').value) || 1.0,
     p_scale: parseFloat($('setPScale').value) || 1.0,
