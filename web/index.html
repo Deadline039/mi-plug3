@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>小米智能插座3 - 控制台</title>
+  <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>智能插座 3</h1>
+        <span id="wifiBadge" class="badge">连接中...</span>
+      </div>
+      <div class="header-meta" id="ipText">--</div>
+    </header>
+
+    <div id="faultBanner" class="fault-banner hidden">
+      <span>⚠️ 保护已触发：<b id="faultText"></b></span>
+      <button class="btn-small" onclick="clearFault()">解除告警</button>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="dash">控制台</button>
+      <button class="tab" data-tab="chart">曲线</button>
+      <button class="tab" data-tab="sched">定时</button>
+      <button class="tab" data-tab="wifi">Wi-Fi</button>
+      <button class="tab" data-tab="settings">设置</button>
+      <button class="tab" data-tab="ota">OTA</button>
+    </nav>
+
+    <!-- 控制台 -->
+    <section id="tab-dash" class="tab-panel active">
+      <div class="dash-layout">
+        <div class="dash-left">
+          <div class="card power-card">
+            <button id="relayBtn" class="power-btn off" onclick="toggleRelay()">
+              <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                <line x1="12" y1="2" x2="12" y2="12"></line>
+              </svg>
+            </button>
+            <div id="relayState" class="power-label">已关闭</div>
+            <div class="sub-meta">运行时间 <span id="uptimeText">--</span> · 信号 <span id="rssiText">--</span></div>
+          </div>
+
+          <div class="card row-between">
+            <div>
+              <div class="card-title">MQTT / Homebridge</div>
+              <div class="card-sub">状态：<b id="mqttDashState">未连接</b></div>
+            </div>
+            <button class="btn-outline" onclick="document.querySelector('.tab[data-tab=settings]').click()">配置</button>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="card metric">
+            <div class="metric-label">有功功率</div>
+            <div class="metric-val"><span id="valPower">0.0</span><small>W</small></div>
+          </div>
+          <div class="card metric">
+            <div class="metric-label">电压</div>
+            <div class="metric-val"><span id="valVolt">0.0</span><small>V</small></div>
+          </div>
+          <div class="card metric">
+            <div class="metric-label">电流</div>
+            <div class="metric-val"><span id="valCurr">0.000</span><small>A</small></div>
+          </div>
+          <div class="card metric">
+            <div class="metric-label">累计电量</div>
+            <div class="metric-val"><span id="valEnergy">0.000</span><small>kWh</small></div>
+          </div>
+          <div class="card metric">
+            <div class="metric-label">电网频率</div>
+            <div class="metric-val"><span id="valFreq">0.00</span><small>Hz</small></div>
+          </div>
+          <div class="card metric">
+            <div class="metric-label">内部温度</div>
+            <div class="metric-val"><span id="valTemp">0.0</span><small>°C</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 耗电曲线 -->
+    <section id="tab-chart" class="tab-panel">
+      <div class="card">
+        <div class="chart-header">
+          <div class="card-title">功率与耗电曲线</div>
+          <div class="seg-group">
+            <button class="seg active" data-range="1h" onclick="selectRange('1h')">1小时</button>
+            <button class="seg" data-range="1d" onclick="selectRange('1d')">1天</button>
+            <button class="seg" data-range="7d" onclick="selectRange('7d')">7天</button>
+            <button class="seg" data-range="30d" onclick="selectRange('30d')">30天</button>
+          </div>
+        </div>
+        <div class="chart-stats">
+          <span>峰值 <b id="statPeak">0.0</b> W</span>
+          <span>平均 <b id="statAvg">0.0</b> W</span>
+          <span>区间耗电 <b id="statWh">0.00</b> Wh</span>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-box">
+            <div class="chart-label">功率趋势 (W) <span id="powerHover" class="hover-tip"></span></div>
+            <div class="chart-svg-wrap">
+              <span id="powerMax" class="chart-max"></span>
+              <div id="powerCursor" class="chart-cursor hidden"></div>
+              <div id="powerDot" class="chart-dot hidden"></div>
+              <svg id="powerChart" class="chart-svg" viewBox="0 0 360 120" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="chart-axis">
+              <span class="axis-start">-60分钟</span>
+              <span>现在</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-label">耗电量 (Wh) <span id="energyHover" class="hover-tip"></span></div>
+            <div class="chart-svg-wrap">
+              <span id="energyMax" class="chart-max"></span>
+              <div id="energyCursor" class="chart-cursor hidden"></div>
+              <svg id="energyChart" class="chart-svg" viewBox="0 0 360 120" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="chart-axis">
+              <span class="axis-start">-60分钟</span>
+              <span>现在</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cron 定时 -->
+    <section id="tab-sched" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="card-title">NTP 对时与定时策略</div>
+            <div class="card-sub">设备时间：<b id="schedTime">--</b>（UTC+8 北京时间）</div>
+          </div>
+          <span id="ntpBadge" class="badge">检测中</span>
+        </div>
+        <div class="ota-warn">
+          ⏰ 定时开关依赖<b>联网 NTP 对时</b>；设备无 RTC 备用电池，<b>掉电后时钟会重置</b>，需重新联网或手动校时。
+        </div>
+        <label class="switch-row">
+          <span>启用自动 NTP 联网对时</span>
+          <input id="autoNtp" type="checkbox">
+        </label>
+        <label class="field">
+          <span>NTP 服务器地址</span>
+          <input id="ntpServer" type="text" placeholder="ntp.aliyun.com">
+        </label>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="syncNtpNow()">立即 NTP 对时</button>
+          <button class="btn-outline" onclick="syncBrowserTime()">使用本机时间校时</button>
+        </div>
+        <div class="field">
+          <span>手动指定时间</span>
+          <div class="manual-time-row">
+            <input id="manualTime" type="datetime-local" step="1">
+            <button class="btn-outline" onclick="setManualTime()">设置时间</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>未对时行为</span>
+          <select id="unsyncedAct">
+            <option value="0">跳过定时任务（默认，保持当前状态）</option>
+            <option value="1">未对时默认打开插座</option>
+            <option value="2">未对时默认关闭插座</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div class="card-title">Cron 定时任务（最多 8 条）</div>
+          <button class="btn-outline" onclick="addRule()">+ 添加规则</button>
+        </div>
+        <div class="card-sub">5 段格式：<code>分 时 日 月 星期</code>（星期 0/7=周日，示例：<code>0 8 * * *</code> 每天8点，<code>30 23 * * 1-5</code> 工作日23:30）</div>
+        <div id="ruleList" class="rule-list"></div>
+      </div>
+
+      <button class="btn-primary full" onclick="saveSchedule()">保存定时设置</button>
+    </section>
+
+    <!-- Wi-Fi 配网 -->
+    <section id="tab-wifi" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div class="card-title">当前网络</div>
+              <div class="card-sub" id="wifiCurrent">--</div>
+            </div>
+            <button class="btn-outline" onclick="scanWifi()">扫描网络</button>
+          </div>
+          <div id="wifiList" class="wifi-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">手动连接 Wi-Fi</div>
+          <label class="field">
+            <span>Wi-Fi 名称 (SSID)</span>
+            <input id="wifiSsid" type="text" placeholder="选择左侧/上方列表或手动输入">
+          </label>
+          <label class="field">
+            <span>密码</span>
+            <input id="wifiPass" type="password" placeholder="开放网络请留空">
+          </label>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="connectWifi()">保存并连接</button>
+            <button class="btn-danger" onclick="resetWifi()">清除凭据</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 系统设置 -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">基础与安全设置</div>
+          <label class="field">
+            <span>通电恢复策略</span>
+            <select id="setPwrMode">
+              <option value="0">默认关闭</option>
+              <option value="1">默认开启</option>
+              <option value="2">恢复断电前状态</option>
+            </select>
+          </label>
+          <label class="switch-row">
+            <span>夜间模式（关闭蓝色开关指示灯）</span>
+            <input id="setLedMuted" type="checkbox">
+          </label>
+          <label class="switch-row">
+            <span>过功率保护 (W)</span>
+            <input id="setOvpEn" type="checkbox">
+          </label>
+          <label class="field">
+            <span>最大功率阈值 (W)</span>
+            <input id="setMaxP" type="number" step="10" min="100" max="3000">
+          </label>
+          <label class="switch-row">
+            <span>过温保护 (°C)</span>
+            <input id="setOtpEn" type="checkbox">
+          </label>
+          <label class="field">
+            <span>最高温度阈值 (°C)</span>
+            <input id="setMaxT" type="number" step="1" min="40" max="110">
+          </label>
+        </div>
+
+        <div class="settings-right">
+          <div class="card">
+            <div class="card-title">BL0942 计量微调系数 (1mR)</div>
+            <div class="grid-3">
+              <label class="field">
+                <span>电压倍率</span>
+                <input id="setVScale" type="number" step="0.001" min="0.5" max="2">
+              </label>
+              <label class="field">
+                <span>电流倍率</span>
+                <input id="setIScale" type="number" step="0.001" min="0.5" max="2">
+              </label>
+              <label class="field">
+                <span>功率倍率</span>
+                <input id="setPScale" type="number" step="0.001" min="0.5" max="2">
+              </label>
+            </div>
+            <div class="btn-row">
+              <button class="btn-outline" onclick="resetEnergy()">清零累计电量</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-between">
+              <div class="card-title">MQTT (Homebridge / HA)</div>
+              <span id="mqttBadge" class="badge">未连接</span>
+            </div>
+            <label class="switch-row">
+              <span>启用 MQTT</span>
+              <input id="setMqttEn" type="checkbox">
+            </label>
+            <div class="grid-2-host">
+              <label class="field">
+                <span>Broker 地址</span>
+                <input id="setMqttHost" type="text" placeholder="192.168.1.10">
+              </label>
+              <label class="field">
+                <span>端口</span>
+                <input id="setMqttPort" type="number" min="1" max="65535" placeholder="1883">
+              </label>
+            </div>
+            <label class="field">
+              <span>Topic 前缀</span>
+              <input id="setMqttPrefix" type="text" placeholder="miplug3">
+            </label>
+            <div class="grid-2-host">
+              <label class="field">
+                <span>用户名（可选）</span>
+                <input id="setMqttUser" type="text" placeholder="留空匿名">
+              </label>
+              <label class="field">
+                <span>密码（留空不改）</span>
+                <input id="setMqttPass" type="password" placeholder="可选">
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">后台登录认证</div>
+            <label class="switch-row">
+              <span>启用 HTTP Basic 登录验证</span>
+              <input id="setAuthEn" type="checkbox">
+            </label>
+            <label class="field">
+              <span>用户名</span>
+              <input id="setAuthUser" type="text" placeholder="admin">
+            </label>
+            <label class="field">
+              <span>密码（留空则不修改）</span>
+              <input id="setAuthPass" type="password" placeholder="输入新密码">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card danger-zone">
+        <div class="row-between">
+          <div>
+            <div class="card-title">恢复出厂设置</div>
+            <div class="card-sub">清除 Wi-Fi 凭据、所有设置、累计电量、历史曲线与 HomeKit 配对并重启</div>
+          </div>
+          <button class="btn-danger" onclick="factoryReset()">恢复出厂</button>
+        </div>
+      </div>
+
+      <button class="btn-primary full" onclick="saveSettings()">保存全部设置</button>
+    </section>
+
+    <!-- OTA -->
+    <section id="tab-ota" class="tab-panel">
+      <div class="ota-wrap">
+        <div class="card">
+          <div class="card-title">固件在线升级 (OTA)</div>
+          <div class="card-sub">当前版本：<b id="fwVer">--</b> · 支持双分区自动回滚防变砖</div>
+          <div class="ota-warn">⚠️ 升级开始后插座将自动<b>断开电源</b>，请确认所接设备可安全断电。</div>
+          <label class="upload-box">
+            <input id="otaFile" type="file" accept=".bin">
+            <span id="otaFileLabel">点击选择固件文件 (.bin)</span>
+          </label>
+          <div class="progress hidden" id="otaProgWrap">
+            <div class="progress-bar" id="otaProgBar"></div>
+          </div>
+          <div id="otaMsg" class="card-sub"></div>
+          <button class="btn-primary full" onclick="startOta()">开始上传并升级</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      设备时间：<span id="liveTime">--</span> · 编译时间：<span id="buildTime">--</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js?v=8"></script>
+</body>
+</html>

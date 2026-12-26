@@ -1,0 +1,101 @@
+menu "Xiaomi Smart Plug 3 (ESP32-C3) Configuration"
+
+    menu "Hardware GPIO Pinout"
+        config MIPLUG_RELAY_GPIO
+            int "Relay Control GPIO"
+            range 0 21
+            default 10
+            help
+                GPIO pin connected to the main relay driver (reverse-engineered: GPIO 10, active high).
+
+        config MIPLUG_RELAY_ACTIVE_HIGH
+            bool "Relay Active High"
+            default y
+
+        config MIPLUG_BUTTON_GPIO
+            int "Physical Button GPIO"
+            range 0 21
+            default 19
+            help
+                GPIO pin connected to the front push button (reverse-engineered: GPIO 19, active low).
+
+        config MIPLUG_BUTTON_ACTIVE_LOW
+            bool "Button Active Low"
+            default y
+
+        config MIPLUG_LED_BLUE_GPIO
+            int "Blue Status LED GPIO (Switch Indicator)"
+            range 0 21
+            default 5
+            help
+                Confirmed hardware: GPIO 5 is the Blue LED (active low).
+
+        config MIPLUG_LED_RED_GPIO
+            int "Red Status LED GPIO (Network / Alert Indicator)"
+            range 0 21
+            default 18
+            help
+                Confirmed hardware: GPIO 18 is the Red LED (active low).
+
+        config MIPLUG_LED_ACTIVE_LOW
+            bool "LEDs Active Low"
+            default y
+
+        config MIPLUG_NTC_ADC_GPIO
+            int "Onboard NTC Temperature Sensor GPIO (ADC1_CH4)"
+            range -1 21
+            default 4
+    endmenu
+
+    menu "BL0942 Power Metering"
+        config MIPLUG_BL0942_UART_NUM
+            int "UART Port Number for BL0942"
+            range 0 1
+            default 1
+
+        config MIPLUG_BL0942_TX_GPIO
+            int "ESP32-C3 UART TX GPIO (to BL0942 RX)"
+            range -1 21
+            default 7
+
+        config MIPLUG_BL0942_RX_GPIO
+            int "ESP32-C3 UART RX GPIO (to BL0942 TX)"
+            range 0 21
+            default 6
+
+        config MIPLUG_BL0942_BAUD_RATE
+            int "BL0942 UART Baud Rate"
+            default 9600
+
+        config MIPLUG_BL0942_SHUNT_MICRO_OHM
+            int "Current Shunt Resistance (micro-ohm, 1000 = 1mR)"
+            default 1000
+            help
+                Shunt resistor value in micro-ohms. 1 mR = 1000 uOhm.
+    endmenu
+
+    menu "Wi-Fi & Captive Portal"
+        config MIPLUG_AP_SSID_PREFIX
+            string "Fallback SoftAP SSID Prefix"
+            default "MiPlug3"
+            help
+                SoftAP SSID will be formatted as <Prefix>-XXXX (last 2 MAC bytes).
+
+        config MIPLUG_AP_PASSWORD
+            string "Fallback SoftAP Password (empty for Open AP + Captive Portal)"
+            default ""
+            help
+                Keep empty so phones/PCs immediately trigger Captive Portal popup upon connecting.
+    endmenu
+
+    menu "Apple HomeKit"
+        config MIPLUG_HAP_SETUP_CODE
+            string "Default HomeKit Setup Code (XXX-XX-XXX)"
+            default "111-22-333"
+
+        config MIPLUG_HAP_SETUP_ID
+            string "Default HomeKit Setup ID (4 alphanumeric chars)"
+            default "MP03"
+    endmenu
+
+endmenu
