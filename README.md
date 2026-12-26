@@ -117,6 +117,13 @@ esptool.py --chip esp32c3 -p <PORT> -b 460800 write_flash \
   0x20000 build/mi_plug3.bin
 ```
 
+首次烧录接线参考：
+
+![接线参考](docs/esp32c3.png)
+
+> [!WARNING]
+> **高压安全提示**：烧录时只需要 TTL 的 3.3V 给 ESP32-C3 芯片供电即可，严禁接入 220V 市电！否则可能有触电风险！
+
 > 后续更新只需在网页 **「OTA」** 页签上传 `build/mi_plug3.bin`（或 GitHub Actions 构建产物中的 `mi_plug3.bin`），无需再拆机飞线。
 
 ### 方式二：PlatformIO
