@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>小米智能插座3 - 控制台</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <div class="container">
@@ -219,39 +219,39 @@
     <!-- 系统设置 -->
     <section id="tab-settings" class="tab-panel">
       <div class="two-col">
-        <div class="card">
-          <div class="card-title">基础与安全设置</div>
-          <label class="field">
-            <span>通电恢复策略</span>
-            <select id="setPwrMode">
-              <option value="0">默认关闭</option>
-              <option value="1">默认开启</option>
-              <option value="2">恢复断电前状态</option>
-            </select>
-          </label>
-          <label class="switch-row">
-            <span>夜间模式（关闭蓝色开关指示灯）</span>
-            <input id="setLedMuted" type="checkbox">
-          </label>
-          <label class="switch-row">
-            <span>过功率保护 (W)</span>
-            <input id="setOvpEn" type="checkbox">
-          </label>
-          <label class="field">
-            <span>最大功率阈值 (W)</span>
-            <input id="setMaxP" type="number" step="10" min="100" max="3000">
-          </label>
-          <label class="switch-row">
-            <span>过温保护 (°C)</span>
-            <input id="setOtpEn" type="checkbox">
-          </label>
-          <label class="field">
-            <span>最高温度阈值 (°C)</span>
-            <input id="setMaxT" type="number" step="1" min="40" max="110">
-          </label>
-        </div>
+        <div class="settings-col">
+          <div class="card">
+            <div class="card-title">基础与安全设置</div>
+            <label class="field">
+              <span>通电恢复策略</span>
+              <select id="setPwrMode">
+                <option value="0">默认关闭</option>
+                <option value="1">默认开启</option>
+                <option value="2">恢复断电前状态</option>
+              </select>
+            </label>
+            <label class="switch-row">
+              <span>夜间模式（关闭蓝色开关指示灯）</span>
+              <input id="setLedMuted" type="checkbox">
+            </label>
+            <label class="switch-row">
+              <span>过功率保护 (W)</span>
+              <input id="setOvpEn" type="checkbox">
+            </label>
+            <label class="field">
+              <span>最大功率阈值 (W)</span>
+              <input id="setMaxP" type="number" step="10" min="100" max="3000">
+            </label>
+            <label class="switch-row">
+              <span>过温保护 (°C)</span>
+              <input id="setOtpEn" type="checkbox">
+            </label>
+            <label class="field">
+              <span>最高温度阈值 (°C)</span>
+              <input id="setMaxT" type="number" step="1" min="40" max="110">
+            </label>
+          </div>
 
-        <div class="settings-right">
           <div class="card">
             <div class="card-title">BL0942 计量微调系数 (1mR)</div>
             <div class="grid-3">
@@ -272,7 +272,9 @@
               <button class="btn-outline" onclick="resetEnergy()">清零累计电量</button>
             </div>
           </div>
+        </div>
 
+        <div class="settings-col">
           <div class="card">
             <div class="row-between">
               <div class="card-title">MQTT (Homebridge / HA)</div>
@@ -365,6 +367,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
