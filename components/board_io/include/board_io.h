@@ -30,6 +30,7 @@ typedef enum {
     RELAY_SOURCE_BOOT_RESTORE,
     RELAY_SOURCE_PROTECTION,
     RELAY_SOURCE_OTA_SUSPEND,      /* OTA 期间临时断电，不覆盖 NVS 中保存的状态 */
+    RELAY_SOURCE_AUTO_OFF,         /* 低功率自动断电（正常关闭，不触发故障红灯） */
 } relay_change_source_t;
 
 typedef void (*relay_state_cb_t)(bool on, relay_change_source_t source);

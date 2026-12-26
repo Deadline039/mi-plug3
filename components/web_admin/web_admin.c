@@ -380,17 +380,18 @@ static esp_err_t handle_settings_get(httpd_req_t *req)
     json_escape(mq.user, esc_mq_user, sizeof(esc_mq_user));
     json_escape(mq.prefix, esc_mq_prefix, sizeof(esc_mq_prefix));
 
-    char buf[704];
+    char buf[768];
     snprintf(buf, sizeof(buf),
              "{\"pwr_mode\":%d,\"led_muted\":%s,\"ovp_enable\":%s,\"max_power_w\":%.1f,"
-             "\"otp_enable\":%s,\"max_temp_c\":%.1f,\"v_scale\":%.4f,\"i_scale\":%.4f,"
-             "\"p_scale\":%.4f,\"auth_enable\":%s,\"auth_user\":\"%s\","
+             "\"otp_enable\":%s,\"max_temp_c\":%.1f,\"low_p_enable\":%s,\"low_p_w\":%.1f,\"low_p_delay_s\":%u,"
+             "\"v_scale\":%.4f,\"i_scale\":%.4f,\"p_scale\":%.4f,\"auth_enable\":%s,\"auth_user\":\"%s\","
              "\"mqtt_enable\":%s,\"mqtt_host\":\"%s\",\"mqtt_port\":%u,"
              "\"mqtt_user\":\"%s\",\"mqtt_prefix\":\"%s\",\"mqtt_ok\":%s}",
              (int)board_io_get_power_on_mode(),
              board_io_get_led_muted() ? "true" : "false",
              bl.ovp_enable ? "true" : "false", bl.max_power_w,
              bl.otp_enable ? "true" : "false", bl.max_temp_c,
+             bl.low_p_enable ? "true" : "false", bl.low_p_w, (unsigned)bl.low_p_delay_s,
              bl.v_scale, bl.i_scale, bl.p_scale,
              s_auth_enable ? "true" : "false", esc_user,
              mq.enabled ? "true" : "false", esc_mq_host, mq.port,
@@ -420,6 +421,9 @@ static esp_err_t handle_settings_post(httpd_req_t *req)
     if (json_get_double(body, "max_power_w", &dv)) bl.max_power_w = (float)dv;
     if (json_get_bool(body, "otp_enable", &bv)) bl.otp_enable = bv;
     if (json_get_double(body, "max_temp_c", &dv)) bl.max_temp_c = (float)dv;
+    if (json_get_bool(body, "low_p_enable", &bv)) bl.low_p_enable = bv;
+    if (json_get_double(body, "low_p_w", &dv) && dv >= 0.0 && dv <= 2500.0) bl.low_p_w = (float)dv;
+    if (json_get_double(body, "low_p_delay_s", &dv) && dv >= 5.0 && dv <= 86400.0) bl.low_p_delay_s = (uint16_t)dv;
     if (json_get_double(body, "v_scale", &dv) && dv > 0.1 && dv < 10.0) bl.v_scale = (float)dv;
     if (json_get_double(body, "i_scale", &dv) && dv > 0.1 && dv < 10.0) bl.i_scale = (float)dv;
     if (json_get_double(body, "p_scale", &dv) && dv > 0.1 && dv < 10.0) bl.p_scale = (float)dv;

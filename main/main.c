@@ -52,6 +52,11 @@ static void on_protection_fault(const char *reason)
     board_io_set_fault(reason);
 }
 
+static void on_low_power_auto_off(void)
+{
+    board_io_set_relay(false, RELAY_SOURCE_AUTO_OFF);
+}
+
 static void init_nvs(void)
 {
     esp_err_t ret = nvs_flash_init();
@@ -74,7 +79,7 @@ void app_main(void)
     ESP_ERROR_CHECK(board_io_init(on_relay_state_changed, on_button_long_press));
 
     /* 2. BL0942 电量计量 (UART1 TX=7/RX=6 @ 9600, 1mR) + NTC 过温保护 (GPIO4) */
-    ESP_ERROR_CHECK(bl0942_init(on_protection_fault));
+    ESP_ERROR_CHECK(bl0942_init(on_protection_fault, on_low_power_auto_off));
 
     /* 3. Wi-Fi 连接管理与未配网自动热点 + DNS Captive Portal */
     ESP_ERROR_CHECK(wifi_portal_init());

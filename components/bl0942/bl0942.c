@@ -1,4 +1,5 @@
 #include "bl0942.h"
+#include "board_io.h"
 
 #include <math.h>
 #include <string.h>
@@ -73,6 +74,9 @@ static bl0942_config_t s_cfg = {
     .max_power_w = 2500.0f,
     .otp_enable = true,
     .max_temp_c = 75.0f,
+    .low_p_enable = false,
+    .low_p_w = 2.0f,
+    .low_p_delay_s = 60,
 };
 static bl0942_hist_store_t s_hist = {0};
 static bucket_acc_t s_acc_1m = {0};
@@ -83,6 +87,7 @@ static int64_t s_last_1m_us = 0;
 static uint32_t s_min_counter = 0;
 
 static bl0942_fault_cb_t s_fault_cb = NULL;
+static bl0942_auto_off_cb_t s_auto_off_cb = NULL;
 static adc_oneshot_unit_handle_t s_adc_handle = NULL;
 
 static uint32_t s_last_cf_cnt = 0;
@@ -132,12 +137,13 @@ static void load_nvs_state(void)
             }
         }
         size_t sz = sizeof(s_cfg);
-        bl0942_config_t tmp;
-        if (nvs_get_blob(h, NVS_KEY_CFG, &tmp, &sz) == ESP_OK && sz == sizeof(tmp)) {
+        bl0942_config_t tmp = s_cfg;
+        if (nvs_get_blob(h, NVS_KEY_CFG, &tmp, &sz) == ESP_OK && sz >= 24) {
             if (tmp.v_scale > 0.1f && tmp.v_scale < 10.0f &&
                 tmp.i_scale > 0.1f && tmp.i_scale < 10.0f &&
                 tmp.p_scale > 0.1f && tmp.p_scale < 10.0f) {
                 s_cfg = tmp;
+                if (s_cfg.low_p_delay_s == 0) s_cfg.low_p_delay_s = 60;
             }
         }
         size_t hsz = sizeof(s_hist);
@@ -276,6 +282,7 @@ static void bl0942_task(void *arg)
     uint8_t rx[32];
     int ovp_streak = 0;
     int otp_streak = 0;
+    int64_t low_p_start_us = 0;
 
     bl0942_hw_init();
     s_last_save_us = esp_timer_get_time();
@@ -343,6 +350,9 @@ static void bl0942_task(void *arg)
                 float max_p = s_cfg.max_power_w;
                 bool otp_en = s_cfg.otp_enable;
                 float max_t = s_cfg.max_temp_c;
+                bool low_p_en = s_cfg.low_p_enable;
+                float low_p_w = s_cfg.low_p_w;
+                uint16_t low_p_delay = s_cfg.low_p_delay_s;
                 xSemaphoreGive(s_mutex);
 
                 record_history_sample(p_w, delta_wh, now_us);
@@ -350,6 +360,21 @@ static void bl0942_task(void *arg)
                 if ((cur_kwh - s_last_saved_kwh >= 0.01) ||
                     (cur_kwh > s_last_saved_kwh && (now_us - s_last_save_us) > 30LL * 60 * 1000000)) {
                     bl0942_flush_energy();
+                }
+
+                if (low_p_en && board_io_get_relay() && p_w < low_p_w) {
+                    if (low_p_start_us == 0) {
+                        low_p_start_us = now_us;
+                    } else if ((now_us - low_p_start_us) >= (int64_t)low_p_delay * 1000000LL) {
+                        low_p_start_us = 0;
+                        ESP_LOGI(TAG, "Low power (%.1fW < %.1fW for %us) -> auto cutoff",
+                                 p_w, low_p_w, low_p_delay);
+                        if (s_auto_off_cb) {
+                            s_auto_off_cb();
+                        }
+                    }
+                } else {
+                    low_p_start_us = 0;
                 }
 
                 if (ovp_en && p_w > max_p) {
@@ -383,9 +408,10 @@ static void bl0942_task(void *arg)
     }
 }
 
-esp_err_t bl0942_init(bl0942_fault_cb_t on_fault)
+esp_err_t bl0942_init(bl0942_fault_cb_t on_fault, bl0942_auto_off_cb_t on_auto_off)
 {
     s_fault_cb = on_fault;
+    s_auto_off_cb = on_auto_off;
     s_mutex = xSemaphoreCreateMutex();
     load_nvs_state();
 

@@ -32,14 +32,18 @@ typedef struct {
     float max_power_w;       /* 过功率阈值 (W)，默认 2500.0 */
     bool otp_enable;         /* 过温保护使能 */
     float max_temp_c;        /* 过温阈值 (°C)，默认 75.0 */
+    bool low_p_enable;       /* 低功率自动断电使能 */
+    float low_p_w;           /* 低功率下限阈值 (W)，默认 2.0 */
+    uint16_t low_p_delay_s;  /* 持续低于下限多少秒后断电，默认 60 */
 } bl0942_config_t;
 
 typedef void (*bl0942_fault_cb_t)(const char *reason);
+typedef void (*bl0942_auto_off_cb_t)(void);
 
 /**
  * @brief 初始化 BL0942 驱动 (UART1 TX=7 / RX=6 @ 9600)、NTC ADC (GPIO4) 与周期采样任务
  */
-esp_err_t bl0942_init(bl0942_fault_cb_t on_fault);
+esp_err_t bl0942_init(bl0942_fault_cb_t on_fault, bl0942_auto_off_cb_t on_auto_off);
 
 typedef enum {
     BL0942_HIST_1H  = 0, /* 60 buckets x 1 min */
