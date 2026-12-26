@@ -26,7 +26,7 @@ typedef enum {
 typedef enum {
     RELAY_SOURCE_BUTTON = 0,
     RELAY_SOURCE_WEB,
-    RELAY_SOURCE_HOMEKIT,
+    RELAY_SOURCE_MQTT,
     RELAY_SOURCE_BOOT_RESTORE,
     RELAY_SOURCE_PROTECTION,
     RELAY_SOURCE_OTA_SUSPEND,      /* OTA 期间临时断电，不覆盖 NVS 中保存的状态 */

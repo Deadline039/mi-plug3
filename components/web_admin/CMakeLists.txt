@@ -10,7 +10,7 @@ endforeach()
 idf_component_register(
     SRCS "web_admin.c"
     INCLUDE_DIRS "include"
-    REQUIRES board_io bl0942 wifi_portal homekit_bridge mqtt_bridge scheduler
+    REQUIRES board_io bl0942 wifi_portal mqtt_bridge scheduler
     PRIV_REQUIRES esp_http_server app_update esp_timer nvs_flash mbedtls
     EMBED_FILES ${WEB_GZ_OUTPUTS}
 )

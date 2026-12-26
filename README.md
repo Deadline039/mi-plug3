@@ -83,7 +83,7 @@ mi-plug3/
 │   ├── style.css
 │   └── app.js
 ├── main/
-│   ├── Kconfig.projbuild       # GPIO、BL0942、AP 前缀、HomeKit 占位参数
+│   ├── Kconfig.projbuild       # GPIO、BL0942、AP 热点前缀配置菜单
 │   └── main.c                  # 系统初始化与模块协同入口
 └── components/
     ├── board_io/               # 继电器、按键、红蓝双色 LED 状态机
@@ -91,8 +91,7 @@ mi-plug3/
     ├── wifi_portal/            # Wi-Fi STA/AP 状态机 + UDP 53 DNS 强制门户
     ├── web_admin/              # HTTP 服务器、gzip 静态资源、REST API、OTA
     ├── mqtt_bridge/            # 轻量纯 C MQTT 3.1.1 客户端
-    ├── scheduler/              # NTP 联网对时与 5 段 Cron 定时调度器
-    └── homekit_bridge/         # 原生 HomeKit 接口预留
+    └── scheduler/              # NTP 联网对时与 5 段 Cron 定时调度器
 ```
 
 ---

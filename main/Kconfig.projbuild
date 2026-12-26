@@ -88,14 +88,4 @@ menu "Xiaomi Smart Plug 3 (ESP32-C3) Configuration"
                 Keep empty so phones/PCs immediately trigger Captive Portal popup upon connecting.
     endmenu
 
-    menu "Apple HomeKit"
-        config MIPLUG_HAP_SETUP_CODE
-            string "Default HomeKit Setup Code (XXX-XX-XXX)"
-            default "111-22-333"
-
-        config MIPLUG_HAP_SETUP_ID
-            string "Default HomeKit Setup ID (4 alphanumeric chars)"
-            default "MP03"
-    endmenu
-
 endmenu

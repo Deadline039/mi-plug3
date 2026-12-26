@@ -1,7 +1,6 @@
 #include "web_admin.h"
 #include "bl0942.h"
 #include "board_io.h"
-#include "homekit_bridge.h"
 #include "mqtt_bridge.h"
 #include "scheduler.h"
 #include "wifi_portal.h"
@@ -26,10 +25,6 @@ static const char *TAG = "web_admin";
 #define NVS_KEY_AUTH_EN "auth_en"
 #define NVS_KEY_USER    "auth_user"
 #define NVS_KEY_PASS    "auth_pass"
-
-#ifndef CONFIG_MIPLUG_HAP_SETUP_CODE
-#define CONFIG_MIPLUG_HAP_SETUP_CODE "111-22-333"
-#endif
 
 /* Embedded gzipped web assets generated at build time */
 extern const uint8_t index_html_gz_start[] asm("_binary_index_html_gz_start");
@@ -255,8 +250,7 @@ static esp_err_t handle_status(httpd_req_t *req)
              "\"uptime\":%llu,\"wifi_state\":\"%s\",\"ap_active\":%s,"
              "\"sta_ssid\":\"%s\",\"sta_ip\":\"%s\",\"ap_ssid\":\"%s\",\"rssi\":%d,"
              "\"fw_ver\":\"%s\",\"build_time\":\"%s %s\",\"fault\":\"%s\","
-             "\"hk_code\":\"%s\",\"hk_paired\":false,\"mqtt_ok\":%s,"
-             "\"time_synced\":%s,\"time_ts\":%lld}",
+             "\"mqtt_ok\":%s,\"time_synced\":%s,\"time_ts\":%lld}",
              board_io_get_relay() ? "true" : "false",
              m.voltage_rms_v, m.current_rms_a, m.active_power_w,
              m.line_freq_hz, m.energy_total_kwh, m.temp_c, m.valid ? "true" : "false",
@@ -266,7 +260,7 @@ static esp_err_t handle_status(httpd_req_t *req)
              app ? app->version : "1.0.0",
              app ? app->date : __DATE__,
              app ? app->time : __TIME__,
-             esc_fault, CONFIG_MIPLUG_HAP_SETUP_CODE,
+             esc_fault,
              mqtt_bridge_is_connected() ? "true" : "false",
              scheduler_is_time_synced() ? "true" : "false",
              (long long)scheduler_get_unix_time());
@@ -532,7 +526,6 @@ static esp_err_t handle_factory_reset(httpd_req_t *req)
     if (!check_auth(req)) return ESP_OK;
     ESP_LOGW(TAG, "Factory reset requested via Web UI -> erasing NVS & rebooting");
     board_io_set_relay(false, RELAY_SOURCE_PROTECTION);
-    homekit_bridge_reset_pairing();
 
     esp_err_t ret = send_json_str(req, "{\"ok\":true}");
     esp_timer_handle_t rt = NULL;
@@ -676,13 +669,6 @@ static esp_err_t handle_energy_reset(httpd_req_t *req)
     return send_json_str(req, "{\"ok\":true}");
 }
 
-static esp_err_t handle_homekit_reset(httpd_req_t *req)
-{
-    if (!check_auth(req)) return ESP_OK;
-    homekit_bridge_reset_pairing();
-    return send_json_str(req, "{\"ok\":true}");
-}
-
 static void reboot_timer_cb(void *arg)
 {
     (void)arg;
@@ -804,7 +790,6 @@ esp_err_t web_admin_start(void)
         { .uri = "/api/time/ntp",      .method = HTTP_POST, .handler = handle_time_ntp },
         { .uri = "/api/time/set",      .method = HTTP_POST, .handler = handle_time_set },
         { .uri = "/api/energy/reset",  .method = HTTP_POST, .handler = handle_energy_reset },
-        { .uri = "/api/homekit/reset", .method = HTTP_POST, .handler = handle_homekit_reset },
         { .uri = "/api/factory_reset", .method = HTTP_POST, .handler = handle_factory_reset },
         { .uri = "/api/ota",           .method = HTTP_POST, .handler = handle_ota },
     };

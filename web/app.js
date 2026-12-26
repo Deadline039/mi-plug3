@@ -274,16 +274,6 @@ async function resetEnergy() {
   }
 }
 
-async function resetHomeKit() {
-  if (!confirm('确定清除 HomeKit 配对信息吗？')) return;
-  try {
-    await api('/api/homekit/reset', { method: 'POST' });
-    toast('HomeKit 配对已重置');
-  } catch (e) {
-    toast('操作失败');
-  }
-}
-
 function startOta() {
   const f = $('otaFile').files[0];
   if (!f) return toast('请先选择 .bin 固件文件');

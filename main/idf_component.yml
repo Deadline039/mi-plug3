@@ -2,9 +2,3 @@
 dependencies:
   idf:
     version: ">=5.0.0"
-
-  # Apple HomeKit ADK / HAP Official Components (uncomment after confirming HomeKit plan)
-  # espressif/esp_hap_core: "^1.3.0"
-  # espressif/esp_hap_apple_profiles: "^1.3.0"
-  # espressif/esp_hap_platform: "^1.3.0"
-  # espressif/mdns: "^1.2.0"
